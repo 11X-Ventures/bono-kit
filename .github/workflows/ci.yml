@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [18, 20, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm typecheck
+      - run: pnpm test
+      - name: Lint the examples with the built CLI
+        run: node packages/unslop/dist/cli.js examples/posts/clean.md --voice examples/founder.voice.md --no-cta
+      - name: Validate the example voice files
+        run: |
+          node packages/voice/dist/cli.js validate examples/founder.voice.md
+          node packages/voice/dist/cli.js validate examples/consultant.voice.md
