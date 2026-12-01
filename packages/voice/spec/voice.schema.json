@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://unpkg.com/@heybono/voice/spec/voice.schema.json",
+  "title": "voice.md",
+  "description": "How a person or brand writes. This schema covers the YAML front matter of a voice.md file (or the same object as JSON). In voice.md, examples can also be written in the Markdown body under '## Examples', and the rest of the body becomes 'notes'.",
+  "type": "object",
+  "required": ["version", "name"],
+  "additionalProperties": false,
+  "patternProperties": {
+    "^x-": {
+      "description": "Custom fields for your own tools. Kept as written and ignored by tools that don't know them."
+    }
+  },
+  "properties": {
+    "version": {
+      "const": 1,
+      "description": "The format version."
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "description": "Who is writing: a person or a brand."
+    },
+    "summary": {
+      "type": "string",
+      "maxLength": 600,
+      "description": "One or two sentences on who they are and what they promise readers."
+    },
+    "audience": {
+      "type": "string",
+      "maxLength": 600,
+      "description": "Who they write for."
+    },
+    "tone": {
+      "$ref": "#/$defs/list",
+      "description": "A few words for how they sound, like \"direct\", \"warm\", \"dry humour\". A comma-separated string is also accepted."
+    },
+    "style": {
+      "type": "string",
+      "maxLength": 600,
+      "description": "How the writing reads: sentence length, structure, formatting habits."
+    },
+    "pillars": {
+      "type": "array",
+      "maxItems": 8,
+      "description": "The themes they keep coming back to. Each item is an object or a \"Label: description\" string.",
+      "items": {
+        "oneOf": [
+          {"type": "string", "minLength": 1, "maxLength": 280},
+          {
+            "type": "object",
+            "required": ["label"],
+            "additionalProperties": false,
+            "properties": {
+              "label": {"type": "string", "minLength": 1, "maxLength": 80},
+              "description": {"type": "string", "maxLength": 200}
+            }
+          }
+        ]
+      }
+    },
+    "vocabulary": {
+      "$ref": "#/$defs/list",
+      "description": "Words and phrases they actually use. Linters leave these alone."
+    },
+    "avoidWords": {
+      "$ref": "#/$defs/list",
+      "description": "Words they never use. Linters report these as errors."
+    },
+    "avoidTopics": {
+      "$ref": "#/$defs/list",
+      "description": "Subjects they stay away from."
+    },
+    "dos": {"$ref": "#/$defs/list", "description": "Things their writing always does."},
+    "donts": {"$ref": "#/$defs/list", "description": "Things their writing never does."},
+    "directives": {
+      "$ref": "#/$defs/list",
+      "description": "Standing instructions that apply to everything they publish."
+    },
+    "channels": {
+      "type": "object",
+      "description": "Notes per channel. Known names: linkedin, x, threads, newsletter, blog, email. Others are allowed.",
+      "additionalProperties": {"type": "string", "maxLength": 600}
+    },
+    "examples": {
+      "type": "array",
+      "maxItems": 10,
+      "description": "Samples of their real writing.",
+      "items": {
+        "oneOf": [
+          {"type": "string", "minLength": 1, "maxLength": 3000},
+          {
+            "type": "object",
+            "required": ["text"],
+            "additionalProperties": false,
+            "properties": {
+              "label": {"type": "string"},
+              "channel": {"type": "string"},
+              "text": {"type": "string", "minLength": 1, "maxLength": 3000}
+            }
+          }
+        ]
+      }
+    },
+    "notes": {
+      "type": "string",
+      "maxLength": 4000,
+      "description": "Free-form notes. In voice.md this is the Markdown body outside '## Examples'."
+    }
+  },
+  "$defs": {
+    "list": {
+      "oneOf": [
+        {"type": "string"},
+        {
+          "type": "array",
+          "maxItems": 30,
+          "items": {"type": "string", "minLength": 1, "maxLength": 200}
+        }
+      ]
+    }
+  }
+}

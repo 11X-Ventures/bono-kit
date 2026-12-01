@@ -1,0 +1,68 @@
+name: unslop
+description: Find AI-sounding writing in your Markdown (hype words, "It's not X. It's Y.", channel limits) and annotate the PR.
+author: Bono AI
+branding:
+  icon: edit-3
+  color: purple
+
+inputs:
+  files:
+    description: Files or folders to check, space-separated. Default on pull requests is the changed .md, .mdx and .txt files; otherwise the whole repo.
+    required: false
+    default: ''
+  channel:
+    description: generic, linkedin, x, threads, newsletter or blog. Files can also say it in front matter (channel linkedin).
+    required: false
+    default: ''
+  voice:
+    description: Path to a voice.md. Defaults to ./voice.md when it exists.
+    required: false
+    default: ''
+  config:
+    description: Path to an unslop config file.
+    required: false
+    default: ''
+  max-warnings:
+    description: Fail when there are more warnings than this. Errors always fail.
+    required: false
+    default: ''
+  version:
+    description: The @heybono/unslop version to run.
+    required: false
+    default: latest
+
+runs:
+  using: composite
+  steps:
+    - name: Run unslop
+      shell: bash
+      env:
+        INPUT_FILES: ${{ inputs.files }}
+        INPUT_CHANNEL: ${{ inputs.channel }}
+        INPUT_VOICE: ${{ inputs.voice }}
+        INPUT_CONFIG: ${{ inputs.config }}
+        INPUT_MAX_WARNINGS: ${{ inputs.max-warnings }}
+        INPUT_VERSION: ${{ inputs.version }}
+        BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      run: |
+        set -euo pipefail
+        if [ -n "$INPUT_FILES" ]; then
+          FILES="$INPUT_FILES"
+        elif [ -n "$BASE_SHA" ]; then
+          git fetch --no-tags --depth=1 origin "$BASE_SHA" > /dev/null 2>&1 || true
+          FILES=$(git diff --name-only --diff-filter=ACMR "$BASE_SHA" HEAD -- '*.md' '*.mdx' '*.txt' \
+            | { grep -Eiv '(^|/|\.)voice\.md$' || true; } | tr '\n' ' ')
+          if [ -z "${FILES// /}" ]; then
+            echo "unslop: no changed text files."
+            exit 0
+          fi
+        else
+          FILES="."
+        fi
+        ARGS=(--format github)
+        if [ -n "$INPUT_CHANNEL" ]; then ARGS+=(--channel "$INPUT_CHANNEL"); fi
+        if [ -n "$INPUT_VOICE" ]; then ARGS+=(--voice "$INPUT_VOICE"); fi
+        if [ -n "$INPUT_CONFIG" ]; then ARGS+=(--config "$INPUT_CONFIG"); fi
+        if [ -n "$INPUT_MAX_WARNINGS" ]; then ARGS+=(--max-warnings "$INPUT_MAX_WARNINGS"); fi
+        # shellcheck disable=SC2086
+        npx --yes "@heybono/unslop@${INPUT_VERSION}" "${ARGS[@]}" $FILES

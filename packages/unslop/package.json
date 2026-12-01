@@ -1,0 +1,67 @@
+{
+  "name": "@heybono/unslop",
+  "version": "0.1.0",
+  "description": "A linter for AI-sounding writing. Flags hype words, \"It's not X. It's Y.\", throat-clearing openers and channel limits for LinkedIn, X and newsletters. Reads your voice.md.",
+  "keywords": [
+    "ai-writing",
+    "linter",
+    "slop",
+    "ai-detector",
+    "writing",
+    "linkedin",
+    "twitter",
+    "x",
+    "thread",
+    "voice.md",
+    "brand-voice"
+  ],
+  "homepage": "https://github.com/11X-Ventures/bono-kit/tree/main/packages/unslop#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/11X-Ventures/bono-kit.git",
+    "directory": "packages/unslop"
+  },
+  "bugs": "https://github.com/11X-Ventures/bono-kit/issues",
+  "author": "Bono AI <support@heybono.ai> (https://heybono.ai)",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "unslop": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=18.17"
+  },
+  "scripts": {
+    "build": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && tsup",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@heybono/voice": "workspace:^"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
+}

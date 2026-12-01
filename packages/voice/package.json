@@ -1,0 +1,66 @@
+{
+  "name": "@heybono/voice",
+  "version": "0.1.0",
+  "description": "voice.md: an open format for how a person writes. Parse, validate and compile it into a prompt for any AI model.",
+  "keywords": [
+    "voice.md",
+    "brand-voice",
+    "writing-style",
+    "ai-writing",
+    "prompt",
+    "llm",
+    "linkedin",
+    "cursor-rules"
+  ],
+  "homepage": "https://github.com/11X-Ventures/bono-kit/tree/main/packages/voice#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/11X-Ventures/bono-kit.git",
+    "directory": "packages/voice"
+  },
+  "bugs": "https://github.com/11X-Ventures/bono-kit/issues",
+  "author": "Bono AI <support@heybono.ai> (https://heybono.ai)",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./schema.json": "./spec/voice.schema.json",
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "heybono-voice": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "spec",
+    "README.md"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=18.17"
+  },
+  "scripts": {
+    "build": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && tsup",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "yaml": "^2.8.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
+}
